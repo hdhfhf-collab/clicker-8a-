@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+  <title>Clicker Game</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div id="app">
+    <header>
+      <div class="coin-display">💰 <span id="coins">0</span></div>
+      <div class="stat-row">
+        <span>👆 <span id="tapPower">1</span>/тап</span>
+        <span>💤 <span id="autoTap">0</span>/мин</span>
+      </div>
+    </header>
+
+    <nav class="tabs">
+      <button class="tab active" data-tab="clicker">🎯</button>
+      <button class="tab" data-tab="cases">📦</button>
+      <button class="tab" data-tab="upgrades">⚙️</button>
+      <button class="tab" data-tab="upgrader">🔄</button>
+      <button class="tab" data-tab="inventory">🎒</button>
+      <button class="tab" data-tab="profile">👤</button>
+    </nav>
+
+    <!-- Кликер -->
+    <section class="tab-content active" id="tab-clicker">
+      <div class="clicker-area">
+        <button id="clickBtn" class="click-btn">👆</button>
+      </div>
+      <p class="tap-info">Всего тапов: <span id="totalTaps">0</span></p>
+    </section>
+
+    <!-- Кейсы -->
+    <section class="tab-content" id="tab-cases">
+      <div class="cases-grid" id="casesGrid"></div>
+    </section>
+
+    <!-- Апгрейды (Прокачка кликера) -->
+    <section class="tab-content" id="tab-upgrades">
+      <div class="upgrades-grid" id="upgradesGrid"></div>
+    </section>
+
+    <!-- Апгрейдер (Круглая рулетка) -->
+    <section class="tab-content" id="tab-upgrader">
+      <div class="upgrader-header">
+        <h3 class="section-title" style="margin:0;">АПГРЕЙД ПЕРСОНАЖЕЙ</h3>
+      </div>
+
+      <div class="upgrader-main">
+        <!-- ЛЕВАЯ КАРТОЧКА (Что сдаем) -->
+        <div class="upg-card left-card" id="upgLeftCard">
+          <div class="upg-card-content">
+            <div class="upg-card-emoji" id="upgLeftEmoji">❓</div>
+            <div class="upg-card-name" id="upgLeftName">Выберите персонажа</div>
+            <div class="upg-card-price" id="upgLeftPrice"></div>
+          </div>
+        </div>
+
+        <!-- ЦЕНТР (Круглая шкала) -->
+        <div class="upg-center">
+          <div class="upg-circle-container">
+            <!-- Стрелка (крутится) -->
+            <div class="upg-arrow" id="upgArrow">
+              <div class="upg-arrow-inner"></div>
+            </div>
+            
+            <!-- Цветной круг -->
+            <svg class="upg-svg" viewBox="0 0 100 100">
+              <circle class="upg-circle-bg" cx="50" cy="50" r="40"></circle>
+              <!-- Зеленая зона (шанс) -->
+              <circle class="upg-circle-fill" id="upgCircleFill" cx="50" cy="50" r="40"></circle>
+            </svg>
+            
+            <div class="upg-circle-text">
+              <span id="upgChanceText">50%</span>
+              <span style="font-size: 11px; color: #aaa;">шанс</span>
+            </div>
+          </div>
+          
+          <input type="range" id="chanceSlider" min="5" max="95" value="50" step="5" class="upg-slider" disabled>
+          
+          <button class="upg-action-btn" id="doUpgradeBtn" disabled>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 19V5M5 12l7-7 7 7"/></svg>
+            ПРОКАЧАТЬ
+          </button>
+        </div>
+
+        <!-- ПРАВАЯ КАРТОЧКА (Что получаем - КЛИКАБЕЛЬНАЯ) -->
+        <div class="upg-card right-card" id="upgRightCard" onclick="openTargetSelect()">
+          <div class="upg-card-content">
+            <div class="upg-card-emoji" id="upgRightEmoji" style="opacity: 0.2;">❓</div>
+            <div class="upg-card-name" id="upgRightName">Выберите цель</div>
+            <div class="upg-card-price" id="upgRightPrice"></div>
+          </div>
+        </div>
+      </div>
+
+      <h3 class="section-title" style="margin-top:20px;">Ваш инвентарь</h3>
+      <!-- Сетка на 2 колонки для больших карточек с ценниками -->
+      <div class="upgrader-select" id="upgraderSelect" style="grid-template-columns: repeat(2, 1fr);"></div>
+    </section>
+
+    <!-- Инвентарь -->
+    <section class="tab-content" id="tab-inventory">
+      <h3 class="section-title">🎒 Инвентарь</h3>
+      <div class="inventory-grid" id="inventoryGrid"></div>
+      <h3 class="section-title" style="margin-top:20px">🏆 Коллекции</h3>
+      <div class="collections-list" id="collectionsList"></div>
+    </section>
+
+    <!-- Профиль -->
+    <section class="tab-content" id="tab-profile">
+      <div class="profile-card">
+        <h3>👤 <span id="profileName">User</span></h3>
+        <p>🏆 Место в топе: <b>#<span id="myRank">-</span></b></p>
+        <p>🔗 Друзей приглашено: <b><span id="refCount">0</span></b></p>
+        <p>🔥 Стрик: <b><span id="dailyStreak">0</span></b></p>
+      </div>
+
+      <button class="action-btn" id="dailyBtn">📅 Ежедневный бонус</button>
+
+      <div class="promo-row">
+        <input type="text" id="promoInput" placeholder="Введи промокод" />
+        <button id="promoBtn">OK</button>
+      </div>
+
+      <h3 class="section-title">🏆 Лидерборд</h3>
+      <div class="leaderboard" id="leaderboard"></div>
+    </section>
+  </div>
+
+  <!-- Модалка открытия кейса (CS:GO style) -->
+  <div class="modal" id="caseModal">
+    <div class="modal-content csgo-modal">
+      <div class="roulette-container">
+        <div class="roulette-pointer"></div>
+        <div class="roulette-strip" id="rouletteStrip"></div>
+      </div>
+      <div id="caseResultCard" style="display: none;"></div>
+      <button id="closeModal" style="display: none;">Забрать</button>
+    </div>
+  </div>
+
+  <!-- Тост (уведомления) -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
